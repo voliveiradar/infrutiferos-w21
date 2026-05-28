@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Infrutíferos – Frota Dedicada W21-2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --yellow: #FFE600;
+    --yellow-dark: #E6CF00;
+    --blue-dark: #1B2B4B;
+    --blue-mid: #2C3E6B;
+    --blue-light: #3D5A9A;
+    --red: #E53E3E;
+    --orange: #F6803D;
+    --green: #38A169;
+    --gray-light: #F7F8FA;
+    --gray: #E2E8F0;
+    --text: #1A202C;
+    --text-muted: #718096;
+    --card-bg: #ffffff;
+    --shadow: 0 2px 12px rgba(27,43,75,0.09);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--gray-light);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 60%, var(--blue-light) 100%);
+    padding: 28px 40px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 18px rgba(27,43,75,0.22);
+  }
+  .header-left h1 {
+    color: var(--yellow);
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .header-left p {
+    color: #CBD5E0;
+    font-size: 0.85rem;
+    margin-top: 4px;
+    letter-spacing: 0.3px;
+  }
+  .header-badge {
+    background: var(--yellow);
+    color: var(--blue-dark);
+    font-weight: 900;
+    font-size: 1.05rem;
+    padding: 8px 22px;
+    border-radius: 30px;
+    letter-spacing: 1px;
+  }
+
+  /* ALERT BANNER */
+  .alert-banner {
+    background: linear-gradient(90deg, var(--red) 0%, #C53030 100%);
+    color: #fff;
+    padding: 10px 40px;
+    font-size: 0.83rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert-banner span { font-weight: 700; }
+
+  /* MAIN */
+  .main { padding: 28px 36px 40px; }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 18px 16px 14px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--blue-light);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.15s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card.danger { border-top-color: var(--red); }
+  .kpi-card.warn { border-top-color: var(--orange); }
+  .kpi-card.ok { border-top-color: var(--green); }
+  .kpi-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+  }
+  .kpi-value {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--blue-dark);
+    line-height: 1;
+  }
+  .kpi-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .kpi-icon {
+    font-size: 1.4rem;
+    margin-bottom: 2px;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--blue-dark);
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 4px solid var(--yellow);
+  }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; margin-bottom: 18px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+  /* CARD */
+  .card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 0.80rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--blue-dark);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-title .badge {
+    background: var(--yellow);
+    color: var(--blue-dark);
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 900;
+  }
+  .card-title .badge-red {
+    background: var(--red);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 900;
+  }
+  canvas { max-width: 100%; }
+
+  /* RANKING LIST */
+  .rank-list { display: flex; flex-direction: column; gap: 7px; }
+  .rank-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--gray-light);
+    transition: background 0.12s;
+  }
+  .rank-item:hover { background: var(--gray); }
+  .rank-num {
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: var(--text-muted);
+    min-width: 18px;
+    text-align: right;
+  }
+  .rank-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rank-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--gray);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .rank-bar { height: 100%; border-radius: 3px; background: var(--blue-light); }
+  .rank-bar.red { background: var(--red); }
+  .rank-bar.orange { background: var(--orange); }
+  .rank-bar.green { background: var(--green); }
+  .rank-val {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--blue-dark);
+    min-width: 24px;
+    text-align: right;
+  }
+  .rank-pct {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    min-width: 34px;
+    text-align: right;
+  }
+
+  /* HEATMAP */
+  .heatmap-wrap { overflow-x: auto; }
+  table.heatmap {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.74rem;
+  }
+  table.heatmap th {
+    background: var(--blue-dark);
+    color: #fff;
+    padding: 6px 8px;
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    font-size: 0.68rem;
+  }
+  table.heatmap th.row-header { text-align: left; background: var(--blue-mid); font-size: 0.70rem; }
+  table.heatmap td {
+    padding: 6px 8px;
+    text-align: center;
+    font-weight: 700;
+    border: 1px solid #e2e8f0;
+    cursor: default;
+  }
+  table.heatmap td.label-cell {
+    text-align: left;
+    font-weight: 700;
+    color: var(--blue-dark);
+    background: #f0f4ff;
+    white-space: nowrap;
+    font-size: 0.72rem;
+  }
+
+  /* LHVP TABLE */
+  .lhvp-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+  .lhvp-table th {
+    background: var(--blue-dark);
+    color: #fff;
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.68rem;
+    letter-spacing: 0.5px;
+  }
+  .lhvp-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--gray);
+    vertical-align: middle;
+  }
+  .lhvp-table tr:hover td { background: #f0f4ff; }
+  .ratio-bar-wrap { background: var(--gray); border-radius: 4px; height: 8px; min-width: 60px; overflow: hidden; }
+  .ratio-bar { height: 100%; border-radius: 4px; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.67rem;
+    font-weight: 800;
+  }
+  .pill-red { background: #FED7D7; color: var(--red); }
+  .pill-orange { background: #FEEBC8; color: #C05621; }
+  .pill-green { background: #C6F6D5; color: #276749; }
+
+  /* INSIGHT CARDS */
+  .insights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+  .insight-card {
+    border-radius: 12px;
+    padding: 16px 16px 14px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--blue-light);
+  }
+  .insight-card.danger { border-left-color: var(--red); background: #fff5f5; }
+  .insight-card.warn { border-left-color: var(--orange); background: #fffaf0; }
+  .insight-card.ok { border-left-color: var(--green); background: #f0fff4; }
+  .insight-card.info { border-left-color: var(--blue-light); background: #ebf4ff; }
+  .insight-icon { font-size: 1.3rem; margin-bottom: 6px; }
+  .insight-title { font-size: 0.78rem; font-weight: 800; color: var(--blue-dark); margin-bottom: 5px; }
+  .insight-text { font-size: 0.74rem; color: #4A5568; line-height: 1.5; }
+
+  /* RECOM CARDS */
+  .recom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+  .recom-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--yellow);
+  }
+  .recom-tag {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--blue-dark);
+    font-size: 0.62rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+  .recom-title { font-size: 0.82rem; font-weight: 800; color: var(--blue-dark); margin-bottom: 6px; }
+  .recom-text { font-size: 0.74rem; color: #4A5568; line-height: 1.55; }
+
+  /* FOOTER */
+  .footer {
+    background: var(--blue-dark);
+    color: #A0AEC0;
+    text-align: center;
+    font-size: 0.72rem;
+    padding: 14px;
+    margin-top: 10px;
+  }
+  .footer span { color: var(--yellow); font-weight: 700; }
+
+  /* OD MATRIX */
+  .od-matrix { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+  .od-pair {
+    background: var(--gray-light);
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+    border-left: 4px solid var(--blue-light);
+  }
+  .od-pair.top1 { border-left-color: var(--red); background: #fff5f5; }
+  .od-pair.top2 { border-left-color: var(--orange); background: #fffaf0; }
+  .od-pair.top3 { border-left-color: var(--yellow); background: #fffff0; }
+  .od-orig { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; }
+  .od-arrow { font-size: 0.8rem; color: var(--blue-light); }
+  .od-dest { font-size: 0.68rem; color: var(--text-muted); font-weight: 700; }
+  .od-n { font-size: 1.5rem; font-weight: 900; color: var(--blue-dark); margin: 4px 0; }
+  .od-pct { font-size: 0.65rem; color: var(--text-muted); }
+
+  @media (max-width:1100px) {
+    .kpi-grid { grid-template-columns: repeat(3,1fr); }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .insights-grid { grid-template-columns: 1fr 1fr; }
+    .od-matrix { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>🚛 Análise de Infrutíferos — Frota Dedicada</h1>
+    <p>Análise executiva de ocorrências e oportunidades de adequação operacional · Semana W21-2026 (18–24/05/2026)</p>
+  </div>
+  <div class="header-badge">W21 · 2026</div>
+</div>
+
+<!-- ALERT -->
+<div class="alert-banner">
+  ⚠️ <span>ATENÇÃO:</span> 157 viagens infrutíferas registradas na W21 · BRXSP9 concentra 54% dos destinos · Sexta-feira é o dia crítico (21% das ocorrências) · MEGAS SP lidera região de origem (35%)
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SECTION: KPIs -->
+  <div class="section-title">📊 KPIs Principais</div>
+  <div class="kpi-grid">
+    <div class="kpi-card danger">
+      <div class="kpi-icon">🚫</div>
+      <div class="kpi-label">Total Infrutíferos</div>
+      <div class="kpi-value">157</div>
+      <div class="kpi-sub">W21 · 18 a 24/mai</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-icon">🔑</div>
+      <div class="kpi-label">Key LHVP Afetados</div>
+      <div class="kpi-value">139</div>
+      <div class="kpi-sub">de viagens únicas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🏷️</div>
+      <div class="kpi-label">Códigos Dedicados</div>
+      <div class="kpi-value">81</div>
+      <div class="kpi-sub">circuitos afetados</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-icon">📅</div>
+      <div class="kpi-label">Pico Diário</div>
+      <div class="kpi-value">33</div>
+      <div class="kpi-sub">Sex 22/mai (21%)</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-icon">📍</div>
+      <div class="kpi-label">Origens Únicas</div>
+      <div class="kpi-value">35</div>
+      <div class="kpi-sub">pontos de coleta</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🚚</div>
+      <div class="kpi-label">Transportadoras</div>
+      <div class="kpi-value">15</div>
+      <div class="kpi-sub">MARONITRANSP lidera</div>
+    </div>
+  </div>
+
+  <!-- SECTION: TENDÊNCIA + DIAS -->
+  <div class="section-title">📈 Tendência Temporal & Distribuição Semanal</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📅 Evolução Diária dos Infrutíferos <span class="badge-red">TENDÊNCIA CRESCENTE</span></div>
+      <canvas id="chartTendencia" height="120"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">📆 Infrutíferos por Dia da Semana <span class="badge">W21</span></div>
+      <canvas id="chartDias" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- SECTION: ORIGENS & DESTINOS -->
+  <div class="section-title">📍 Ranking de Origens e Destinos Ofensores</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">🔴 Top 10 Origens com Mais Infrutíferos</div>
+      <div class="rank-list" id="rankOrigens"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔵 Top 10 Destinos com Mais Infrutíferos</div>
+      <div class="rank-list" id="rankDestinos"></div>
+    </div>
+  </div>
+
+  <!-- OD PAIRS -->
+  <div class="section-title">🔗 Principais Pares OD Ofensores</div>
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-title">Top 10 Combinações Origem-Destino — concentração de rotas com mais ocorrências</div>
+    <div class="od-matrix" id="odMatrix"></div>
+  </div>
+
+  <!-- SECTION: REGIÕES + CÓDIGO DEDICADO -->
+  <div class="section-title">🗺️ Concentração Regional & Código Dedicado</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">🗺️ Região de Origem</div>
+      <canvas id="chartRegOrig" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">🗺️ Região de Destino</div>
+      <canvas id="chartRegDest" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">🏷️ Top 10 Código Dedicado <span class="badge-red">OFENSOR</span></div>
+      <canvas id="chartCodigo" height="180"></canvas>
+    </div>
+  </div>
+
+  <!-- HEATMAP -->
+  <div class="section-title">🔥 Heatmap: Dia da Semana × Região de Origem</div>
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-title">Concentração de infrutíferos por cruzamento dia × região — identifica janelas críticas</div>
+    <div class="heatmap-wrap">
+      <table class="heatmap" id="heatmapTable"></table>
+    </div>
+    <div style="margin-top:10px;display:flex;align-items:center;gap:8px;font-size:0.70rem;color:#718096;">
+      <span>Intensidade:</span>
+      <span style="display:inline-block;width:14px;height:14px;background:#EBF8FF;border:1px solid #bee3f8;border-radius:3px;"></span> Baixo
+      <span style="display:inline-block;width:14px;height:14px;background:#63B3ED;border-radius:3px;"></span> Médio
+      <span style="display:inline-block;width:14px;height:14px;background:#2B6CB0;border-radius:3px;"></span> Alto
+      <span style="display:inline-block;width:14px;height:14px;background:#1A365D;border-radius:3px;"></span> Crítico
+    </div>
+  </div>
+
+  <!-- TRANSPORTADORA -->
+  <div class="section-title">🚚 Concentração por Transportadora</div>
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-title">Participação de cada transportadora no total de infrutíferos</div>
+    <canvas id="chartTransp" height="80"></canvas>
+  </div>
+
+  <!-- LHVP x FROTA -->
+  <div class="section-title">⚖️ Relação Infrutíferos × Frota Disponível por Key LHVP</div>
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-title">Análise de adequação: ratio alto indica sobrecarga ou subdimensionamento da frota <span class="badge-red">CRITICAL</span></div>
+    <table class="lhvp-table" id="lhvpTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Key LHVP</th>
+          <th style="text-align:center">Infrutíferos</th>
+          <th style="text-align:center">Carros na Base</th>
+          <th style="text-align:center">Ratio</th>
+          <th style="text-align:center">Status</th>
+          <th>Barra Ratio</th>
+        </tr>
+      </thead>
+      <tbody id="lhvpBody"></tbody>
+    </table>
+    <div style="margin-top:10px;font-size:0.70rem;color:#718096;">
+      * <strong>Ratio = Infrutíferos ÷ Carros na Base.</strong> Ratio ≥ 1.0: demanda excede oferta (risco de subdimensionamento). Ratio ≥ 0.5: atenção operacional. Ratio &lt; 0.5: adequado mas monitorar.
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="section-title">💡 Insights Automáticos</div>
+  <div class="insights-grid">
+    <div class="insight-card danger">
+      <div class="insight-icon">🔴</div>
+      <div class="insight-title">BRXSP9 — Destino Hiperoconcentrado</div>
+      <div class="insight-text">54,1% de todos os infrutíferos têm BRXSP9 como destino (85/157). Qualquer falha operacional neste hub tem impacto sistêmico imediato em toda a rede.</div>
+    </div>
+    <div class="insight-card danger">
+      <div class="insight-icon">📅</div>
+      <div class="insight-title">Sexta-Feira — Dia Crítico</div>
+      <div class="insight-text">33 infrutíferos na sexta (21% do total), com pico em 22/05. Quarta e quinta também têm 28 ocorrências cada. O final de semana operacional acumula pressão crescente.</div>
+    </div>
+    <div class="insight-card danger">
+      <div class="insight-icon">🏭</div>
+      <div class="insight-title">MEGAS SP — Região Mais Ofensora</div>
+      <div class="insight-text">MEGAS SP concentra 35% das origens (55/157). BRXSP10 (29) e BRXSP9 (26) são os dois principais nós emissores, respondendo por 35% de todas as origens.</div>
+    </div>
+    <div class="insight-card warn">
+      <div class="insight-icon">⚠️</div>
+      <div class="insight-title">MARONITRANSP — Transportadora Líder em Infrutíferos</div>
+      <div class="insight-text">71 ocorrências (45,2% do total). Concentração muito elevada em apenas 1 transportadora sugere revisão de capacidade contratada e SLA de disponibilidade de veículos.</div>
+    </div>
+    <div class="insight-card warn">
+      <div class="insight-icon">🔑</div>
+      <div class="insight-title">C52.13 — Código Dedicado Mais Ofensor</div>
+      <div class="insight-text">10 ocorrências no C52.13, seguido por C101.8 e C79.15 com 7 cada. Estes 3 circuitos juntos representam 15% do total, indicando rotas com baixa eficiência operacional recorrente.</div>
+    </div>
+    <div class="insight-card warn">
+      <div class="insight-icon">⚖️</div>
+      <div class="insight-title">BRXSP14→BRXSP9 — Ratio Crítico de Frota</div>
+      <div class="insight-text">Key LHVP BRXSP14-BRXSP9-sexta-feira-05:00 tem ratio 1,25 (5 infrutíferos para 4 carros na base). Indica frota subdimensionada — necessidade de +1 veículo dedicado neste slot.</div>
+    </div>
+    <div class="insight-card info">
+      <div class="insight-icon">📈</div>
+      <div class="insight-title">Tendência Crescente Meio da Semana</div>
+      <div class="insight-text">Os infrutíferos sobem de 13 (seg) para 33 (sex) — crescimento de 154% ao longo da semana. Gargalo acumulativo sugere problemas de reposição e planejamento de escala semanal.</div>
+    </div>
+    <div class="insight-card info">
+      <div class="insight-icon">🔗</div>
+      <div class="insight-title">Par OD BRXSP10→BRXSP9 é o Mais Crítico</div>
+      <div class="insight-text">20 ocorrências no par BRXSP10→BRXSP9 (12,7% do total). O par ARENA→BRXSP9 tem 12. Ambos os pares convergem para o mesmo destino hiperoconcentrado, amplificando o risco.</div>
+    </div>
+    <div class="insight-card ok">
+      <div class="insight-icon">✅</div>
+      <div class="insight-title">Segunda-Feira — Menor Pressão Operacional</div>
+      <div class="insight-text">Com apenas 13 infrutíferos, segunda-feira é o dia mais estável. Isso pode indicar janela ideal para realocação preventiva de frota e preparação para o pico da sexta.</div>
+    </div>
+  </div>
+
+  <!-- RECOMENDAÇÕES -->
+  <div class="section-title">🎯 Recomendações Operacionais & Adequação de Frota</div>
+  <div class="recom-grid">
+    <div class="recom-card">
+      <div class="recom-tag">🔴 Urgente — Frota</div>
+      <div class="recom-title">Reforço imediato no slot BRXSP14→BRXSP9 · Sexta-feira 05:00</div>
+      <div class="recom-text">Ratio de 1,25 indica demanda maior que capacidade. Alocar +1 veículo dedicado neste slot para W22. Avaliar se o problema é sistêmico ou pontual da W21 verificando histórico W20.</div>
+    </div>
+    <div class="recom-card">
+      <div class="recom-tag">🔴 Urgente — Hub</div>
+      <div class="recom-title">Revisão operacional do hub BRXSP9 (destino concentrado)</div>
+      <div class="recom-text">54% dos infrutíferos convergem para BRXSP9. Avaliar capacidade de recebimento, janelas de agendamento e possível distribuição de carga entre BRXSP9 e hubs alternativos (ex: ARENA, BRXSP10).</div>
+    </div>
+    <div class="recom-card">
+      <div class="recom-tag">🟡 Alta Prioridade — Transportadora</div>
+      <div class="recom-title">Revisão de SLA com MARONITRANSP e plano de contingência</div>
+      <div class="recom-text">45% do total em uma só transportadora é risco operacional crítico. Negociar cláusulas de disponibilidade mínima, implementar transportadora backup obrigatória para slots críticos da sexta-feira.</div>
+    </div>
+    <div class="recom-card">
+      <div class="recom-tag">🟡 Alta Prioridade — Circuitos</div>
+      <div class="recom-title">Revisão dos circuitos C52.13, C101.8 e C79.15</div>
+      <div class="recom-text">Os 3 circuitos mais ofensores concentram 15% das ocorrências. Realizar análise de causa-raiz específica: verificar janelas, capacidade do veículo solicitado vs. necessidade real e aderência de escala.</div>
+    </div>
+    <div class="recom-card">
+      <div class="recom-tag">🟠 Médio Prazo — Planejamento</div>
+      <div class="recom-title">Escalonamento preventivo para final de semana operacional</div>
+      <div class="recom-text">Infrutíferos crescem 154% de segunda para sexta. Implementar revisão de escala às quartas-feiras para antecipar realocações de frota e evitar acúmulo crítico em quinta e sexta-feira.</div>
+    </div>
+    <div class="recom-card">
+      <div class="recom-tag">🟠 Médio Prazo — Região</div>
+      <div class="recom-title">Redistribuição de frota em MEGAS SP e FULLS SP</div>
+      <div class="recom-text">Juntas, MEGAS SP (55) e FULLS SP (29) concentram 53% das origens infrutíferas. Revisar dimensionamento de frota alocada nestas regiões, com foco em slots das 04:00–09:00, horário de maior exposição.</div>
+    </div>
+    <div class="recom-card">
+      <div class="recom-tag">🟢 Monitoramento — LHVP 0 Carros</div>
+      <div class="recom-title">LHVP sem carros na base (12 keys com "ntem")</div>
+      <div class="recom-text">12 key LHVPs reportaram 0 carros disponíveis (campo "ntem"), mesmo com infrutífero registrado. Verificar se são viagens adicionais sem frota dedicada ou inconsistência de dados — risco de subnotificação.</div>
+    </div>
+    <div class="recom-card">
+      <div class="recom-tag">🟢 Oportunidade — Análise Histórica</div>
+      <div class="recom-title">Comparativo W20 × W21 para identificar padrão sistêmico</div>
+      <div class="recom-text">A base inclui referências à W20-2026 no campo WEEK. Cruzar dados de infrutíferos W20 vs W21 para identificar se os ofensores são recorrentes ou pontuais, priorizando ações estruturais versus emergenciais.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Dashboard Executivo · Frota Dedicada · <span>W21-2026</span> · 18–24 de maio de 2026 · Análise gerada automaticamente com base nos dados operacionais de infrutíferos · 157 ocorrências analisadas
+</div>
+
+<script>
+// ===== DATA =====
+const TOTAL = 157;
+
+const tendencia = [
+  {d:'18/05',n:13},{d:'19/05',n:18},{d:'20/05',n:28},
+  {d:'21/05',n:28},{d:'22/05',n:33},{d:'23/05',n:19},{d:'24/05',n:18}
+];
+
+const dias = [
+  {dia:'Seg',n:13},{dia:'Ter',n:18},{dia:'Qua',n:28},
+  {dia:'Qui',n:28},{dia:'Sex',n:33},{dia:'Sáb',n:19},{dia:'Dom',n:18}
+];
+
+const origens = [
+  {sigla:'BRXSP10',n:29},{sigla:'BRXSP9',n:26},{sigla:'ARENA',n:18},
+  {sigla:'BRXSP14',n:7},{sigla:'XSP4',n:7},{sigla:'BRSP10',n:6},
+  {sigla:'BRMG01',n:6},{sigla:'BRSP19',n:6},{sigla:'BRSP06',n:6},{sigla:'BRXSC2',n:5}
+];
+
+const destinos = [
+  {sigla:'BRXSP9',n:85},{sigla:'ARENA',n:12},{sigla:'BRXSP10',n:6},
+  {sigla:'SRJ7',n:5},{sigla:'SMG1',n:4},{sigla:'BRXSP14',n:4},
+  {sigla:'SBA3',n:3},{sigla:'SBA1',n:3},{sigla:'SBA4',n:3},{sigla:'SSP48',n:2}
+];
+
+const regOrig = [
+  {r:'MEGAS SP',n:55},{r:'FULLS SP',n:29},{r:'SORTATION',n:26},
+  {r:'SPI',n:17},{r:'RIMES',n:11},{r:'SUL',n:10},
+  {r:'NONECO',n:6},{r:'MEGAS UTR',n:1},{r:'MELIAIR',n:1},{r:'SPISUL',n:1}
+];
+
+const regDest = [
+  {r:'SORTATION',n:85},{r:'MEGAS SP',n:19},{r:'NONECO',n:15},
+  {r:'RIMES',n:11},{r:'SPC',n:9},{r:'SPI',n:8},
+  {r:'SPISUL',n:5},{r:'RC',n:2},{r:'MELIAIR',n:1},{r:'SUL',n:1}
+];
+
+const codigos = [
+  {c:'C52.13',n:10},{c:'C101.8',n:7},{c:'C79.15',n:7},
+  {c:'C153.10',n:6},{c:'C58.11',n:5},{c:'C252.2',n:5},
+  {c:'C351.1',n:5},{c:'C240.4',n:4},{c:'C76.17',n:4},{c:'C109.21',n:3}
+];
+
+const transportadoras = [
+  {t:'MARONITRANSP',n:71},{t:'FAZENDASAOJUDAS',n:20},{t:'GAS TRANSP.',n:15},
+  {t:'OPR',n:10},{t:'CORDENONSI',n:10},{t:'RN EXPRESS',n:9},
+  {t:'CARGOLIFT',n:5},{t:'AXON',n:3}
+];
+
+const odPairs = [
+  {o:'BRXSP10',d:'BRXSP9',n:20},{o:'ARENA',d:'BRXSP9',n:12},{o:'BRXSP10',d:'ARENA',n:8},
+  {o:'BRXSP14',d:'BRXSP9',n:7},{o:'BRSP10',d:'BRXSP9',n:6},{o:'BRMG01',d:'BRXSP9',n:6},
+  {o:'BRSP19',d:'BRXSP10',n:6},{o:'BRXSC2',d:'BRXSP9',n:5},{o:'ARENA',d:'SRJ7',n:5},
+  {o:'BRSP06',d:'BRXSP9',n:5}
+];
+
+const lhvpData = [
+  {k:'BRXSP14-BRXSP9-sex-05:00',inf:5,car:4,ratio:1.25},
+  {k:'BRXSP10-BRXSP9-dom-06:00',inf:4,car:4,ratio:1.00},
+  {k:'ARENA-BRXSP9-seg-09:30',inf:2,car:2,ratio:1.00},
+  {k:'BRXPR4-BRXSP14-sex-00:00',inf:2,car:14,ratio:0.14},
+  {k:'BRXSP10-BRXSP9-sex-05:30',inf:2,car:4,ratio:0.50},
+  {k:'BRXSP14-BRXSP9-qui-05:00',inf:2,car:6,ratio:0.33},
+  {k:'BRXSP10-ARENA-sáb-03:30',inf:2,car:3,ratio:0.67},
+  {k:'BRXSC2-BRXSP9-sex-06:00',inf:2,car:5,ratio:0.40},
+  {k:'ARENA-BRXSP9-sáb-05:00',inf:2,car:5,ratio:0.40},
+  {k:'BRXSP10-BRXSP9-qui-05:30',inf:2,car:4,ratio:0.50}
+];
+
+const heatmapData = {
+  dias: ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],
+  regioes: ['MEGAS SP','FULLS SP','SORTATION','SPI','RIMES','SUL','NONECO'],
+  values: {
+    'MEGAS SP':  [3,7,8,9,9,11,8],
+    'FULLS SP':  [4,3,6,7,3,1,5],
+    'SORTATION': [3,4,7,4,5,2,1],
+    'SPI':       [1,0,3,3,8,2,0],
+    'RIMES':     [1,1,3,2,2,1,1],
+    'SUL':       [1,1,0,3,4,1,0],
+    'NONECO':    [0,1,0,0,1,1,3]
+  }
+};
+
+// ===== COLORS =====
+const BLUE_PALETTE = ['#1B2B4B','#2C3E6B','#3D5A9A','#5271B4','#6788C6','#7E9FD5','#96B6E4'];
+const RED = '#E53E3E', ORANGE = '#F6803D', GREEN = '#38A169', YELLOW = '#E6CF00';
+
+// ===== HELPERS =====
+function heatColor(v, max) {
+  if (v === 0) return '#EBF8FF';
+  const pct = v / max;
+  if (pct < 0.2) return '#BEE3F8';
+  if (pct < 0.4) return '#63B3ED';
+  if (pct < 0.65) return '#3182CE';
+  if (pct < 0.85) return '#2B6CB0';
+  return '#1A365D';
+}
+function textColor(v, max) {
+  const pct = v / max;
+  return pct < 0.4 ? '#2D3748' : '#ffffff';
+}
+
+// ===== CHARTS =====
+
+// Tendência
+new Chart(document.getElementById('chartTendencia'), {
+  type: 'line',
+  data: {
+    labels: tendencia.map(d=>d.d),
+    datasets: [{
+      label: 'Infrutíferos',
+      data: tendencia.map(d=>d.n),
+      borderColor: RED,
+      backgroundColor: 'rgba(229,62,62,0.10)',
+      borderWidth: 3,
+      pointBackgroundColor: tendencia.map(d=>d.n===33?RED:ORANGE),
+      pointRadius: tendencia.map(d=>d.n===33?8:5),
+      fill: true,
+      tension: 0.35
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: ctx => ` ${ctx.raw} infrutíferos (${((ctx.raw/TOTAL)*100).toFixed(1)}%)`
+    }}},
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// Dias
+const diaColors = dias.map(d => d.n===33?RED : d.n>=28?ORANGE : d.n>=18?'#3D5A9A':'#7E9FD5');
+new Chart(document.getElementById('chartDias'), {
+  type: 'bar',
+  data: {
+    labels: dias.map(d=>d.dia),
+    datasets: [{
+      label: 'Infrutíferos',
+      data: dias.map(d=>d.n),
+      backgroundColor: diaColors,
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: ctx => ` ${ctx.raw} (${((ctx.raw/TOTAL)*100).toFixed(1)}%)`
+    }}},
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// Região Origem — Doughnut
+const roColors = ['#1B2B4B','#2C3E6B','#3D5A9A','#E53E3E','#F6803D','#38A169','#805AD5','#D69E2E','#319795','#C05621'];
+new Chart(document.getElementById('chartRegOrig'), {
+  type: 'doughnut',
+  data: {
+    labels: regOrig.map(r=>r.r),
+    datasets: [{ data: regOrig.map(r=>r.n), backgroundColor: roColors, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    cutout: '60%',
+    plugins: { legend: { position: 'right', labels: { font: { size: 10 }, boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} (${((ctx.raw/TOTAL)*100).toFixed(1)}%)` }} }
+  }
+});
+
+// Região Destino — Doughnut
+const rdColors = ['#E53E3E','#2C3E6B','#F6803D','#1B2B4B','#3D5A9A','#38A169','#805AD5','#D69E2E','#319795','#C05621'];
+new Chart(document.getElementById('chartRegDest'), {
+  type: 'doughnut',
+  data: {
+    labels: regDest.map(r=>r.r),
+    datasets: [{ data: regDest.map(r=>r.n), backgroundColor: rdColors, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    cutout: '60%',
+    plugins: { legend: { position: 'right', labels: { font: { size: 10 }, boxWidth: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} (${((ctx.raw/TOTAL)*100).toFixed(1)}%)` }} }
+  }
+});
+
+// Código Dedicado — Horizontal bar
+const codColors = codigos.map((c,i)=>i===0?RED:i<3?ORANGE:BLUE_PALETTE[3]);
+new Chart(document.getElementById('chartCodigo'), {
+  type: 'bar',
+  data: {
+    labels: codigos.map(c=>c.c),
+    datasets: [{ data: codigos.map(c=>c.n), backgroundColor: codColors, borderRadius: 4, borderSkipped: false }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: ctx => ` ${ctx.raw} ocorrências`
+    }}},
+    scales: {
+      x: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { font: { size: 10 } } },
+      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// Transportadora — Horizontal bar
+new Chart(document.getElementById('chartTransp'), {
+  type: 'bar',
+  data: {
+    labels: transportadoras.map(t=>t.t),
+    datasets: [{ data: transportadoras.map(t=>t.n),
+      backgroundColor: transportadoras.map((t,i)=>i===0?RED:i<2?ORANGE:BLUE_PALETTE[3+i]),
+      borderRadius: 5, borderSkipped: false }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: ctx => ` ${ctx.raw} (${((ctx.raw/TOTAL)*100).toFixed(1)}%)`
+    }}},
+    scales: {
+      x: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ===== RANKINGS =====
+function buildRank(containerId, items, colorClass, maxN) {
+  const container = document.getElementById(containerId);
+  items.forEach((item,i) => {
+    const label = item.sigla || item.r;
+    const pct = ((item.n/maxN)*100).toFixed(0);
+    const totalPct = ((item.n/TOTAL)*100).toFixed(1);
+    const color = i===0?'red':i<3?'orange':'';
+    container.innerHTML += `
+      <div class="rank-item">
+        <span class="rank-num">${i+1}</span>
+        <span class="rank-label" title="${label}">${label}</span>
+        <div class="rank-bar-wrap"><div class="rank-bar ${color}" style="width:${pct}%"></div></div>
+        <span class="rank-val">${item.n}</span>
+        <span class="rank-pct">${totalPct}%</span>
+      </div>`;
+  });
+}
+buildRank('rankOrigens', origens, 'red', origens[0].n);
+buildRank('rankDestinos', destinos, 'blue', destinos[0].n);
+
+// ===== OD MATRIX =====
+const odContainer = document.getElementById('odMatrix');
+odPairs.forEach((p,i) => {
+  const cls = i===0?'top1':i<2?'top2':i<3?'top3':'';
+  const pct = ((p.n/TOTAL)*100).toFixed(1);
+  odContainer.innerHTML += `
+    <div class="od-pair ${cls}">
+      <div class="od-orig">📍 ${p.o}</div>
+      <div class="od-arrow">↓</div>
+      <div class="od-dest">🎯 ${p.d}</div>
+      <div class="od-n">${p.n}</div>
+      <div class="od-pct">${pct}% do total</div>
+    </div>`;
+});
+
+// ===== HEATMAP =====
+const hmTable = document.getElementById('heatmapTable');
+let maxVal = 0;
+heatmapData.regioes.forEach(r => heatmapData.days.forEach ? null : heatmapData.values[r].forEach(v => { if(v>maxVal) maxVal=v; }));
+// Find max
+Object.values(heatmapData.values).forEach(row => row.forEach(v => { if(v>maxVal) maxVal=v; }));
+
+// Header
+let hdr = '<tr><th class="row-header">Região \\ Dia</th>';
+heatmapData.dias.forEach(d => hdr += `<th>${d}</th>`);
+hdr += '<th>Total</th></tr>';
+hmTable.innerHTML = hdr;
+
+// Rows
+heatmapData.regioes.forEach(reg => {
+  const vals = heatmapData.values[reg];
+  const rowTotal = vals.reduce((a,b)=>a+b,0);
+  let row = `<tr><td class="label-cell">${reg}</td>`;
+  vals.forEach(v => {
+    const bg = heatColor(v, maxVal);
+    const tc = textColor(v, maxVal);
+    row += `<td style="background:${bg};color:${tc}">${v||'–'}</td>`;
+  });
+  row += `<td style="background:#1B2B4B;color:#FFE600;font-weight:800">${rowTotal}</td></tr>`;
+  hmTable.innerHTML += row;
+});
+
+// Total row
+let totRow = '<tr><td class="label-cell" style="background:#1B2B4B;color:#FFE600;">TOTAL</td>';
+heatmapData.dias.forEach((d,i) => {
+  const col = heatmapData.regioes.reduce((s,r)=>s+heatmapData.values[r][i],0);
+  totRow += `<td style="background:#2C3E6B;color:#fff;font-weight:800">${col}</td>`;
+});
+totRow += `<td style="background:#1B2B4B;color:#FFE600;font-weight:900">${TOTAL}</td></tr>`;
+hmTable.innerHTML += totRow;
+
+// ===== LHVP TABLE =====
+const lhvpBody = document.getElementById('lhvpBody');
+lhvpData.forEach((row,i) => {
+  const ratioMax = 1.25;
+  const barW = Math.min((row.ratio/ratioMax)*100,100).toFixed(0);
+  const barColor = row.ratio>=1?RED:row.ratio>=0.5?ORANGE:GREEN;
+  const pillClass = row.ratio>=1?'pill-red':row.ratio>=0.5?'pill-orange':'pill-green';
+  const pillLabel = row.ratio>=1?'CRÍTICO':row.ratio>=0.5?'ATENÇÃO':'OK';
+  lhvpBody.innerHTML += `
+    <tr>
+      <td style="font-weight:800;color:#718096">${i+1}</td>
+      <td style="font-size:0.73rem;font-weight:600">${row.k}</td>
+      <td style="text-align:center;font-weight:800;color:${RED}">${row.inf}</td>
+      <td style="text-align:center;font-weight:800;color:#2C3E6B">${row.car}</td>
+      <td style="text-align:center;font-weight:900;color:${barColor}">${row.ratio.toFixed(2)}</td>
+      <td style="text-align:center"><span class="pill ${pillClass}">${pillLabel}</span></td>
+      <td><div class="ratio-bar-wrap"><div class="ratio-bar" style="width:${barW}%;background:${barColor}"></div></div></td>
+    </tr>`;
+});
+</script>
+</body>
+</html>
